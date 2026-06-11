@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aakash A — Video Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:   #0d0d0d;
+      --white:   #f5f4f1;
+      --grey:    #8a8a8a;
+      --line:    #d4d0c8;
+      --accent:  #c8b89a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--white);
+      color: var(--black);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: 15px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 48px;
+      background: rgba(245,244,241,0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s;
+    }
+    nav.scrolled { border-color: var(--line); }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      color: var(--black);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--grey);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--black); }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 48px 48px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg-text {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(120px, 22vw, 280px);
+      font-weight: 300;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--line);
+      white-space: nowrap;
+      user-select: none;
+      letter-spacing: -0.03em;
+      pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 700px; }
+    .hero-eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--grey);
+      margin-bottom: 20px;
+    }
+    .hero-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(48px, 7vw, 80px);
+      font-weight: 300;
+      line-height: 1.0;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+    .hero-tagline {
+      font-size: clamp(16px, 2vw, 22px);
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      color: var(--grey);
+      margin-bottom: 28px;
+    }
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--black);
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--black);
+      padding-bottom: 3px;
+      transition: gap 0.3s;
+    }
+    .hero-cta:hover { gap: 20px; }
+    .hero-cta::after { content: '→'; }
+
+    .scroll-hint {
+      position: absolute;
+      right: 48px; bottom: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: var(--grey);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .scroll-hint .line {
+      width: 1px; height: 48px;
+      background: var(--grey);
+      animation: scrollline 1.8s ease-in-out infinite;
+    }
+    @keyframes scrollline {
+      0%   { transform: scaleY(0); transform-origin: top; }
+      50%  { transform: scaleY(1); transform-origin: top; }
+      51%  { transform: scaleY(1); transform-origin: bottom; }
+      100% { transform: scaleY(0); transform-origin: bottom; }
+    }
+
+    /* SECTIONS */
+    section { padding: 64px 48px; }
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--grey);
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      max-width: 60px;
+      height: 1px;
+      background: var(--line);
+    }
+
+    /* ABOUT */
+    #about { border-top: 1px solid var(--line); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 48px;
+      align-items: start;
+    }
+    .about-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 5vw, 60px);
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    .about-body { font-size: 16px; color: #444; line-height: 1.9; max-width: 560px; }
+    .skills-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .skill-tag {
+      border: 1px solid var(--line);
+      padding: 6px 16px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--grey);
+      border-radius: 100px;
+    }
+
+    /* WORK */
+    #work { border-top: 1px solid var(--line); background: var(--black); color: var(--white); }
+    #work .section-label { color: #666; }
+    #work .section-label::after { background: #333; }
+    .work-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 36px;
+      max-width: 500px;
+    }
+    .projects-list { display: flex; flex-direction: column; gap: 4px; }
+    .project-item {
+      border-top: 1px solid #222;
+      overflow: hidden;
+      transition: background 0.3s;
+      cursor: pointer;
+    }
+    .project-item:last-child { border-bottom: 1px solid #222; }
+    .project-item:hover { background: #141414; }
+    .project-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 0;
+      gap: 24px;
+    }
+    .project-num { font-size: 11px; color: #444; letter-spacing: 0.1em; min-width: 32px; }
+    .project-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(22px, 3.5vw, 40px);
+      font-weight: 300;
+      letter-spacing: -0.01em;
+      flex: 1;
+    }
+    .project-tag {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #555;
+    }
+    @media (max-width: 640px) { .project-tag { display: none; } }
+    .project-toggle {
+      width: 32px; height: 32px;
+      border: 1px solid #333;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #666;
+      transition: all 0.3s;
+      flex-shrink: 0;
+    }
+    .project-item.open .project-toggle {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: rotate(45deg);
+    }
+    .project-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.45s ease;
+    }
+    .project-item.open .project-body { grid-template-rows: 1fr; }
+    .project-inner { overflow: hidden; }
+
+    /* YouTube embed wrapper */
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      margin-bottom: 24px;
+      background: #111;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: none;
+    }
+    /* Shorts: side-by-side layout — video left, description right */
+    .shorts-layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 40px;
+      align-items: start;
+      margin-bottom: 32px;
+    }
+    .shorts-layout .video-wrapper {
+      width: 340px;
+      padding-bottom: 0;
+      height: 600px;
+      margin-bottom: 0;
+      flex-shrink: 0;
+    }
+    .shorts-layout .video-wrapper iframe {
+      position: static;
+      width: 100%;
+      height: 100%;
+    }
+    .shorts-desc { color: #888; font-size: 14px; line-height: 1.8; padding-top: 8px; }
+    @media (max-width: 768px) {
+      .shorts-layout { grid-template-columns: 1fr; }
+      .shorts-layout .video-wrapper { width: 100%; height: 480px; }
+    }
+
+    .project-desc {
+      color: #888;
+      font-size: 14px;
+      margin-bottom: 32px;
+      max-width: 600px;
+      line-height: 1.8;
+    }
+
+    /* CONTACT */
+    #contact { border-top: 1px solid var(--line); }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: end;
+    }
+    .contact-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(40px, 6vw, 80px);
+      font-weight: 300;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+    }
+    .contact-heading em { font-style: italic; color: var(--grey); }
+    .contact-links { display: flex; flex-direction: column; gap: 0; }
+    .contact-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--black);
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line);
+      transition: padding-left 0.3s;
+    }
+    .contact-link:first-child { border-top: 1px solid var(--line); }
+    .contact-link:hover { padding-left: 8px; }
+    .contact-link-label {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--grey);
+      margin-bottom: 4px;
+    }
+    .contact-link-value { font-size: 15px; }
+    .contact-link-arrow { color: var(--grey); font-size: 18px; }
+
+    /* FOOTER */
+    footer {
+      padding: 32px 48px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    footer p { font-size: 12px; color: var(--grey); letter-spacing: 0.06em; }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      nav { padding: 20px 24px; }
+      .nav-links { gap: 20px; }
+      #hero { padding: 0 24px 56px; }
+      .scroll-hint { right: 24px; bottom: 56px; }
+      section { padding: 48px 24px; }
+      .about-grid { grid-template-columns: 1fr; gap: 32px; }
+      .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+      footer { padding: 24px; flex-direction: column; gap: 8px; text-align: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scroll-hint .line { animation: none; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav id="nav">
+    <a href="#hero" class="nav-logo">Aakash A</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <section id="hero">
+    <div class="hero-bg-text" aria-hidden="true">EDIT</div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Video Editor &amp; Cinematographer</p>
+      <h1 class="hero-name">Aakash A</h1>
+      <p class="hero-tagline">"Edit. Create. Inspire."</p>
+      <a href="#work" class="hero-cta">View my work</a>
+    </div>
+    <div class="scroll-hint" aria-hidden="true">
+      <span>Scroll</span>
+      <div class="line"></div>
+    </div>
+  </section>
+
+  <section id="about">
+    <p class="section-label">About</p>
+    <div class="about-grid">
+      <h2 class="about-heading">Crafting stories,<br><em style="font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--grey)">frame by frame.</em></h2>
+      <div>
+        <p class="about-body">
+          Passionate video editor focused on creating cinematic and visually engaging content that connects with audiences. Specialized in storytelling, clean edits, color enhancement, and AI-powered video creation that brings ideas to life.
+        </p>
+        <div class="skills-row">
+          <span class="skill-tag">Cinematic Editing</span>
+          <span class="skill-tag">Color Grading</span>
+          <span class="skill-tag">Storytelling</span>
+          <span class="skill-tag">AI Video</span>
+          <span class="skill-tag">Motion Graphics</span>
+          <span class="skill-tag">Brand Reels</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="work">
+    <p class="section-label">Work</p>
+    <h2 class="work-heading">Selected<br>Projects</h2>
+
+    <div class="projects-list">
+
+      <!-- Project 1: Brand Ad Reel -->
+      <div class="project-item" onclick="toggleProject(this)" data-video="uYMLtgasgkg" data-shorts="true">
+        <div class="project-header">
+          <span class="project-num">01</span>
+          <h3 class="project-title">Brand Ad Reel</h3>
+          <span class="project-tag">Commercial · Branding</span>
+          <div class="project-toggle">+</div>
+        </div>
+        <div class="project-body">
+          <div class="project-inner">
+            <div class="video-container"></div>
+            <p class="project-desc">
+              A polished brand ad reel designed to communicate identity and intent — clean transitions, precise color work, and a visual language that stays true to the brand.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 2: Cultural Storytelling -->
+      <div class="project-item" onclick="toggleProject(this)" data-video="rFrAAktHA58" data-shorts="true">
+        <div class="project-header">
+          <span class="project-num">02</span>
+          <h3 class="project-title">Cultural Storytelling</h3>
+          <span class="project-tag">Documentary · Culture</span>
+          <div class="project-toggle">+</div>
+        </div>
+        <div class="project-body">
+          <div class="project-inner">
+            <div class="video-container"></div>
+            <p class="project-desc">
+              A cinematic short that weaves together cultural moments and human emotion — built around honest visuals, thoughtful pacing, and a narrative that lets the subject breathe.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 3: Fashion Reel -->
+      <div class="project-item" onclick="toggleProject(this)" data-video="SEXgMxCMpc4" data-shorts="false">
+        <div class="project-header">
+          <span class="project-num">03</span>
+          <h3 class="project-title">Fashion Reel for Club</h3>
+          <span class="project-tag">Fashion · Editorial</span>
+          <div class="project-toggle">+</div>
+        </div>
+        <div class="project-body">
+          <div class="project-inner">
+            <div class="video-container"></div>
+            <p class="project-desc">
+              A high-energy fashion reel capturing the energy and elegance of a club runway — combining dynamic cuts, mood lighting, and rhythmic pacing to bring the collection to life.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="contact">
+    <p class="section-label">Contact</p>
+    <div class="contact-grid">
+      <h2 class="contact-heading">Let's make<br>something<br><em>great.</em></h2>
+      <div class="contact-links">
+        <a href="mailto:aakxsh706@gmail.com" class="contact-link">
+          <div>
+            <p class="contact-link-label">Email</p>
+            <p class="contact-link-value">aakxsh706@gmail.com</p>
+          </div>
+          <span class="contact-link-arrow">↗</span>
+        </a>
+        <a href="https://instagram.com/a2kash.7" target="_blank" rel="noopener" class="contact-link">
+          <div>
+            <p class="contact-link-label">Instagram</p>
+            <p class="contact-link-value">@a2kash.7</p>
+          </div>
+          <span class="contact-link-arrow">↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 Aakash A</p>
+    <p style="font-style:italic;font-family:'Cormorant Garamond',serif;">Edit. Create. Inspire.</p>
+  </footer>
+
+  <script>
+    // Nav scroll effect
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // Accordion + YouTube embed injection
+    function toggleProject(el) {
+      const isOpen = el.classList.contains('open');
+
+      // Close all
+      document.querySelectorAll('.project-item').forEach(p => {
+        p.classList.remove('open');
+        p.querySelector('.video-container').innerHTML = '';
+      });
+
+      if (!isOpen) {
+        el.classList.add('open');
+        const videoId = el.dataset.video;
+        const isShorts = el.dataset.shorts === 'true';
+        const container = el.querySelector('.video-container');
+        const desc = container.nextElementSibling; // .project-desc
+
+        if (isShorts) {
+          // Side-by-side layout for Shorts
+          const layout = document.createElement('div');
+          layout.className = 'shorts-layout';
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'video-wrapper';
+
+          const iframe = document.createElement('iframe');
+          // Use /embed/ with shorts flag — works for Shorts embeds
+          iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&loop=1&playlist=${videoId}`;
+          iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+          iframe.allowFullscreen = true;
+
+          wrapper.appendChild(iframe);
+          layout.appendChild(wrapper);
+
+          // Move description inside layout
+          const descClone = document.createElement('p');
+          descClone.className = 'shorts-desc';
+          descClone.textContent = desc.textContent;
+          layout.appendChild(descClone);
+          desc.style.display = 'none';
+
+          container.appendChild(layout);
+        } else {
+          // Standard 16:9
+          const wrapper = document.createElement('div');
+          wrapper.className = 'video-wrapper';
+
+          const iframe = document.createElement('iframe');
+          iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`;
+          iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+          iframe.allowFullscreen = true;
+
+          wrapper.appendChild(iframe);
+          container.appendChild(wrapper);
+          desc.style.display = '';
+        }
+      } else {
+        // Restore hidden desc elements
+        document.querySelectorAll('.project-desc').forEach(d => d.style.display = '');
+      }
+    }
+
+    // Fade-in on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.style.opacity = '1';
+          e.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.about-grid, .work-heading, .contact-grid').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(24px)';
+      el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+      observer.observe(el);
+    });
+  </script>
+
+</body>
+</html>
